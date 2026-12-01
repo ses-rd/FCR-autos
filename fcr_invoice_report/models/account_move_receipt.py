@@ -147,6 +147,21 @@ class AccountMove(models.Model):
             [("invoice_id", "=", self.id)], order="id",
         )
 
+    def _get_sale_receipt_history_report_values(self, history=None):
+        self.ensure_one()
+        history = history if history is not None else self._get_sale_receipt_history_records()
+        return [
+            {
+                "date": payment.receipt_date.strftime("%d/%m/%Y"),
+                "amount": payment.amount,
+                "currency": payment.currency_id,
+                "exchange_rate": payment.exchange_rate,
+            }
+            for payment in history.sorted(
+                key=lambda payment: (payment.receipt_date, payment.id), reverse=True,
+            )
+        ]
+
     def _get_latest_sale_receipt_history(self):
         self.ensure_one()
         History = self.env["fcr.sale.receipt.history"].sudo()
@@ -314,6 +329,7 @@ class AccountMove(models.Model):
             "advance_payment": advance_payment,
             "paid_before_current": paid_before_current,
             "paid_to_date": paid_to_date,
+            "payment_history": self._get_sale_receipt_history_report_values(history),
             "total_cost": total_cost,
             "balance": max(total_cost - paid_to_date, 0.0),
             "currency": self.currency_id,

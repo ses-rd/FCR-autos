@@ -6,7 +6,7 @@
         <field name="format">Letter</field>
         <field name="orientation">Portrait</field>
         <field name="margin_top">7</field>
-        <field name="margin_bottom">7</field>
+        <field name="margin_bottom">14</field>
         <field name="margin_left">7</field>
         <field name="margin_right">7</field>
         <field name="header_line" eval="False"/>
@@ -162,6 +162,47 @@
                                 width: 14%;
                                 padding-left: 8px !important;
                             }
+                            .fcr-summary-table {
+                                width: 100%;
+                                margin-top: 18px;
+                                border-collapse: collapse !important;
+                                page-break-inside: avoid;
+                            }
+                            .fcr-summary-table td {
+                                padding: 7px 8px !important;
+                                border-bottom: 1px solid #d0d0d0 !important;
+                            }
+                            .fcr-summary-label { font-weight: 700; }
+                            .fcr-summary-value {
+                                text-align: right;
+                                font-weight: 700;
+                                white-space: nowrap;
+                            }
+                            .fcr-history-title {
+                                margin: 22px 0 8px;
+                                font-size: 14px;
+                                font-weight: 700;
+                                page-break-after: avoid;
+                            }
+                            .fcr-history-table {
+                                width: 100%;
+                                border-collapse: collapse !important;
+                                font-size: 12px;
+                            }
+                            .fcr-history-table thead { display: table-header-group; }
+                            .fcr-history-table tr { page-break-inside: avoid; }
+                            .fcr-history-table th,
+                            .fcr-history-table td {
+                                padding: 6px 5px !important;
+                                border-bottom: 1px solid #d0d0d0 !important;
+                            }
+                            .fcr-history-table th {
+                                background: #eeeeee !important;
+                                font-weight: 700;
+                                text-align: left;
+                            }
+                            .fcr-history-number { text-align: right !important; }
+                            .fcr-empty-history { margin: 8px 0; }
                             .fcr-note-side { color: #111111; }
                             .fcr-main-note { margin-top: 44px; }
                             .fcr-signature {
@@ -280,31 +321,39 @@
                                 <td class="fcr-currency-name" t-esc="currency and currency.name or ''"/>
                                 <td></td>
                             </tr>
-                            <tr><td style="height: 16px;"></td></tr>
+                        </table>
+
+                        <table class="fcr-summary-table">
                             <tr>
-                                <td class="fcr-amount-label">Avance de pago:</td>
-                                <td class="fcr-currency" t-esc="currency_label"/>
-                                <td class="fcr-amount" t-esc="'{:,.2f}'.format(receipt.get('advance_payment') or 0.0)"/>
-                                <td class="fcr-currency-name" t-esc="currency and currency.name or ''"/>
-                                <td class="fcr-note-side" t-esc="receipt.get('exchange_rate_text')"/>
+                                <td class="fcr-summary-label">Total recibido por Recibo FCR:</td>
+                                <td class="fcr-summary-value" t-esc="currency_label + ' ' + '{:,.2f}'.format(receipt.get('paid_to_date') or 0.0) + ' ' + (currency and currency.name or '')"/>
                             </tr>
-                            <tr><td style="height: 16px;"></td></tr>
                             <tr>
-                                <td class="fcr-amount-label">Pagado a la fecha:</td>
-                                <td class="fcr-currency" t-esc="currency_label"/>
-                                <td class="fcr-amount" t-esc="'{:,.2f}'.format(receipt.get('paid_to_date') or 0.0)"/>
-                                <td class="fcr-currency-name" t-esc="currency and currency.name or ''"/>
-                                <td></td>
-                            </tr>
-                            <tr><td style="height: 16px;"></td></tr>
-                            <tr>
-                                <td class="fcr-amount-label">Pendiente por pagar:</td>
-                                <td class="fcr-currency" t-esc="currency_label"/>
-                                <td class="fcr-amount" t-esc="'{:,.2f}'.format(receipt.get('balance') or 0.0)"/>
-                                <td class="fcr-currency-name" t-esc="currency and currency.name or ''"/>
-                                <td></td>
+                                <td class="fcr-summary-label">Balance por Recibo FCR:</td>
+                                <td class="fcr-summary-value" t-esc="currency_label + ' ' + '{:,.2f}'.format(receipt.get('balance') or 0.0) + ' ' + (currency and currency.name or '')"/>
                             </tr>
                         </table>
+
+                        <div class="fcr-history-title">Historial de pagos</div>
+                        <table t-if="receipt.get('payment_history')" class="fcr-history-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 31%;">Fecha</th>
+                                    <th class="fcr-history-number" style="width: 31%;">Importe</th>
+                                    <th style="width: 18%;">Moneda</th>
+                                    <th class="fcr-history-number" style="width: 20%;">Tasa del d&#237;a</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="receipt.get('payment_history')" t-as="payment">
+                                    <td t-esc="payment.get('date')"/>
+                                    <td class="fcr-history-number" t-esc="(payment.get('currency').symbol or payment.get('currency').name or '') + ' ' + '{:,.2f}'.format(payment.get('amount') or 0.0)"/>
+                                    <td t-esc="payment.get('currency').name or ''"/>
+                                    <td class="fcr-history-number" t-esc="'{:,.2f}'.format(payment.get('exchange_rate') or 0.0) if payment.get('exchange_rate') else ''"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="fcr-empty-history">No hay pagos registrados para este recibo.</p>
 
                         <p class="fcr-main-note" t-if="has_vehicle">
                             Nota: La separación del vehículo descrito en la parte de arriba conlleva un mínimo
@@ -330,6 +379,9 @@
                             Compra venta de vehículos en óptimo estado. Únicos con el pago en 24 Horas.
                         </div>
                     </div>
+                </div>
+                <div class="footer fcr-report-page-footer" style="border-top: 1px solid #111111; color: #555555; font-size: 10px; padding-top: 4px; text-align: right;">
+                    P&#225;gina <span class="page"/> / <span class="topage"/>
                 </div>
             </t>
         </t>
