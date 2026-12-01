@@ -325,11 +325,11 @@
 
                         <table class="fcr-summary-table">
                             <tr>
-                                <td class="fcr-summary-label">Total recibido por Recibo FCR:</td>
+                                <td class="fcr-summary-label">Total recibido:</td>
                                 <td class="fcr-summary-value" t-esc="currency_label + ' ' + '{:,.2f}'.format(receipt.get('paid_to_date') or 0.0) + ' ' + (currency and currency.name or '')"/>
                             </tr>
                             <tr>
-                                <td class="fcr-summary-label">Balance por Recibo FCR:</td>
+                                <td class="fcr-summary-label">Balance:</td>
                                 <td class="fcr-summary-value" t-esc="currency_label + ' ' + '{:,.2f}'.format(receipt.get('balance') or 0.0) + ' ' + (currency and currency.name or '')"/>
                             </tr>
                         </table>
