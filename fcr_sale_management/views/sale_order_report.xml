@@ -45,6 +45,8 @@
 			<th class="text-right">Modelo</th>
 			<th class="text-right">Color</th>
 			<th class="text-right">Placa</th>
+			<th class="text-right">Chasis</th>
+			<th class="text-right">Importe USD</th>
 		</xpath>
 		<xpath expr="//tr[@name='tr_product']/td[1]" position="after">
 			<td class="text-right">
@@ -58,6 +60,12 @@
 			</td>
 			<td class="text-right">
 				<span t-field="line.registration"/>
+			</td>
+			<td class="text-right">
+				<span t-field="line.chassis"/>
+			</td>
+			<td class="text-right">
+				<span t-field="line.amount_usd"/>
 			</td>
 		</xpath>
 		<xpath expr="//table[1]/thead/tr[1]/th[1]" position="attributes">
