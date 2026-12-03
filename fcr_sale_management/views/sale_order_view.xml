@@ -10,6 +10,8 @@
                 <field name="model"/>
                 <field name="color"/>
                 <field name="registration"/>
+                <field name="chassis"/>
+                <field name="amount_usd"/>
             </xpath>
         </field>
     </record>

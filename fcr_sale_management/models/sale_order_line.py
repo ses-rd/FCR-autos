@@ -9,3 +9,5 @@ class SaleOrderLine(models.Model):
     model = fields.Char(string="Modelo")
     color = fields.Char(string="Color")
     registration = fields.Char(string="Placa")
+    chassis = fields.Char("Chasis")
+    amount_usd = fields.Float()
