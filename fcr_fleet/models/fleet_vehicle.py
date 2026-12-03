@@ -8,4 +8,4 @@ class FleetVehicle(models.Model):
 
     def _get_year_selection(self):
         current_year = datetime.now().year
-        return [(str(i), i) for i in range(1970, current_year + 4)]
+        return [(str(i), i) for i in range(1970, current_year + 5)]
