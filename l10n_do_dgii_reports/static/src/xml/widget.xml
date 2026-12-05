@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="l10n_do_dgii_reports.UrlDgiiReportsField">
+        <t t-if="props.readonly">
+            <a t-if="value"
+               t-att-href="href"
+               target="_blank"
+               class="o_form_uri o_text_overflow">
+                <t t-esc="value"/>
+            </a>
+        </t>
+        <input t-else=""
+               type="text"
+               class="o_input"
+               t-att-value="value"
+               t-on-change="onChange"/>
+    </t>
+</templates>

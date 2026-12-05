@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- l10n_do_accounting already shows purchase_tax_type and isr_retention_type:
+         add the DGII report type and the IR-17 box, and show the ISR type for them too. -->
+    <record id="ncf_manager_account_tax_form" model="ir.ui.view">
+        <field name="name">ncf manager account tax form</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="l10n_do_accounting.ncf_manager_account_tax_form"/>
+        <field name="arch" type="xml">
+            <field name="type_tax_use" position="after">
+                <field name="l10n_do_tax_type"/>
+                <field name="ir17_box"
+                    invisible="l10n_do_tax_type not in ('isr', 'rext')"/>
+            </field>
+            <field name="isr_retention_type" position="attributes">
+                <attribute name="invisible">purchase_tax_type != 'isr' and l10n_do_tax_type not in ('isr', 'rext')</attribute>
+                <attribute name="required">purchase_tax_type == 'isr' or l10n_do_tax_type == 'isr'</attribute>
+            </field>
+        </field>
+    </record>
+
+</odoo>
