@@ -245,7 +245,12 @@ class AccountMove(models.Model):
             
             if payment_id and payment_id.journal_id.type in ['cash', 'bank']:
                 payment_code = payment_id.journal_id.l10n_do_payment_form
-            
+
+            # Odoo 19 credit card journals (type 'credit'): their own payment
+            # form if set, otherwise Tarjeta Crédito / Débito (03).
+            if payment_id and payment_id.journal_id.type == 'credit':
+                payment_code = payment_id.journal_id.l10n_do_payment_form or 'card'
+
             # If payment is account move assume it is a credit note
             if move_id.is_invoice():
                 payment_code = "credit_note"

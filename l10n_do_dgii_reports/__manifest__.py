@@ -15,7 +15,7 @@
     'license': 'LGPL-3',
     "category": "Localization",
     'countries': ['do'],
-    'version': '19.0.1.6.6',
+    'version': '19.0.1.6.7',
     'website': "https://github.com/Jenrax-git/l10n-do",
     # any module necessary for this one to work correctly
     'depends': [
@@ -37,6 +37,7 @@
         'views/account_move_views.xml',
         'views/dgii_report_views.xml',
         'views/account_tax_views.xml',
+        'views/account_journal_views.xml',
         'views/res_config_settings_views.xml',
 
         'wizard/dgii_report_regenerate_wizard_views.xml',
