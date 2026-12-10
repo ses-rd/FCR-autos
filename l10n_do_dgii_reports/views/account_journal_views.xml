@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- l10n_do_accounting shows the payment form only on cash/bank journals.
+         The 606 also reads it on credit card journals (type 'credit'). -->
+    <record id="view_account_journal_form_dgii" model="ir.ui.view">
+        <field name="name">account.journal.form.dgii</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="l10n_do_accounting.view_account_journal_form"/>
+        <field name="arch" type="xml">
+            <field name="l10n_do_payment_form" position="attributes">
+                <attribute name="invisible">type not in ('cash', 'bank', 'credit') or country_code != 'DO'</attribute>
+            </field>
+        </field>
+    </record>
+
+</odoo>
