@@ -53,8 +53,11 @@ class DgiiReport(models.Model):
         tracking=True    
     )
     previous_balance = fields.Float(
-        string='Previous balance', 
-        copy=False
+        string='Previous balance',
+        copy=False,
+        help="Saldo a favor anterior (casilla 29 del IT-1). Si el reporte del mes "
+             "anterior está en Odoo se toma su casilla 34 al generar; si no (primer "
+             "mes en Odoo), se usa el monto escrito aquí.",
     )
     currency_id = fields.Many2one(
         comodel_name='res.currency',
@@ -1830,7 +1833,12 @@ class DgiiReport(models.Model):
                 ('section', '=', '6'),
             ])
 
-            it1_lines[29]['amount'] = previous_it1_line_34_obj.amount if previous_it1_line_34_obj else 0
+            # Casilla 29 (saldo a favor anterior): la casilla 34 del reporte del
+            # mes anterior si está en Odoo; si no (primer mes en Odoo), el
+            # "Balance anterior" escrito a mano en el reporte.
+            if previous_it1_line_34_obj:
+                rec.previous_balance = sum(previous_it1_line_34_obj.mapped('amount'))
+            it1_lines[29]['amount'] = rec.previous_balance or 0
             it1_lines[30]['amount'] = attachment_a_lines[33]['amount']
 
             it1_lines_31 = rec._get_move_lines_it1('I31')

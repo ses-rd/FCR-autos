@@ -23,7 +23,7 @@
                             <field name="name" placeholder="MM/YYYY" readonly="state != 'draft'"/>
                             <field name="start_date" invisible="not start_date"/>
                             <field name="end_date" invisible="not end_date"/>
-                            <field name="previous_balance" readonly="1"/>
+                            <field name="previous_balance" readonly="state == 'sent'"/>
                         </group>
                     </group>
                     <div invisible="not previous_report_pending">

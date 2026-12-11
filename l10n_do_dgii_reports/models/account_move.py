@@ -114,8 +114,11 @@ class AccountMove(models.Model):
             if inv.state != 'draft' and tax_line_ids:
                 
                 # Taxes
+                # The ITBIS carried to cost is part of the invoiced ITBIS: the
+                # 606 reports it inside column 14 and subtracts it from the
+                # ITBIS to advance
                 inv.invoiced_itbis = abs(sum(tax_line_ids.filtered(
-                    lambda tax: tax.tax_line_id.l10n_do_tax_type == 'itbis').mapped('balance')
+                    lambda tax: tax.tax_line_id.l10n_do_tax_type in ('itbis', 'itbis_cost')).mapped('balance')
                 ))
                 inv.selective_tax = abs(sum(tax_line_ids.filtered(
                     lambda tax: tax.tax_line_id.l10n_do_tax_type == 'isc').mapped('balance')
@@ -129,13 +132,16 @@ class AccountMove(models.Model):
                         lambda tax: tax.tax_line_id.l10n_do_tax_type == 'tip').mapped('balance')
                 ))
 
-                # TODO: investigate Subject to proportionality and ITBIS carried to cost
-                # inv.cost_itbis = abs(sum(
-                #     tax_line_ids.filtered(
-                #         lambda tax: tax.tax_line_id.l10n_do_tax_type == 'itbis_cost').mapped('balance')
-                # ))
+                # ITBIS carried to cost: taxes with DGII type "ITBIS carried to cost"
+                inv.cost_itbis = abs(sum(
+                    tax_line_ids.filtered(
+                        lambda tax: tax.tax_line_id.l10n_do_tax_type == 'itbis_cost').mapped('balance')
+                ))
 
-                inv.proportionality_tax = inv.invoiced_itbis if inv.l10n_do_is_subject_to_proportionality else 0
+                # TODO: investigate Subject to proportionality
+                # The ITBIS carried to cost is not subject to proportionality
+                inv.proportionality_tax = (inv.invoiced_itbis - inv.cost_itbis) \
+                    if inv.l10n_do_is_subject_to_proportionality else 0
                 inv.advance_itbis = inv.invoiced_itbis - inv.cost_itbis
 
     @api.depends(

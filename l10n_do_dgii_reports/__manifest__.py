@@ -15,7 +15,7 @@
     'license': 'LGPL-3',
     "category": "Localization",
     'countries': ['do'],
-    'version': '19.0.1.6.8',
+    'version': '19.0.1.6.9',
     'website': "https://github.com/Jenrax-git/l10n-do",
     # any module necessary for this one to work correctly
     'depends': [
