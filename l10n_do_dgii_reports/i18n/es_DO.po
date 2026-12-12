@@ -1831,6 +1831,11 @@ msgid "Non deductible"
 msgstr "No deducible"
 
 #. module: l10n_do_dgii_reports
+#: model:ir.model.fields.selection,name:l10n_do_dgii_reports.selection__account_tax__l10n_do_tax_type__itbis_cost
+msgid "ITBIS carried to cost"
+msgstr "ITBIS llevado al costo"
+
+#. module: l10n_do_dgii_reports
 #: model:ir.model.fields.selection,name:l10n_do_dgii_reports.selection__res_partner__related__0
 msgid "Not Related"
 msgstr "No relacionado"

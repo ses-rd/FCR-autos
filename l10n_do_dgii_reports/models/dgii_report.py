@@ -53,8 +53,11 @@ class DgiiReport(models.Model):
         tracking=True    
     )
     previous_balance = fields.Float(
-        string='Previous balance', 
-        copy=False
+        string='Previous balance',
+        copy=False,
+        help="Saldo a favor anterior (casilla 29 del IT-1). Si el reporte del mes "
+             "anterior está en Odoo se toma su casilla 34 al generar; si no (primer "
+             "mes en Odoo), se usa el monto escrito aquí.",
     )
     currency_id = fields.Many2one(
         comodel_name='res.currency',
@@ -735,6 +738,16 @@ class DgiiReport(models.Model):
             self.env.flush_all()
             self.env.invalidate_all(flush=False)
 
+    @staticmethod
+    def _get_ncf_type_code(ncf):
+        """Tipo de comprobante de un NCF: '02' en B0200000001 y '32' en
+        E320000000001. El corte [-10:-8] sirve para los NCF de 11 y 19
+        posiciones, pero en un e-NCF (13 posiciones) da '00'."""
+        ncf = str(ncf or '').strip()
+        if len(ncf) == 13 and ncf[:1].upper() == 'E':
+            return ncf[1:3]
+        return ncf[-10:-8]
+
     def _compute_607_data(self):
         for rec in self:
             SaleLine = self.env['dgii.reports.sale.line']
@@ -769,7 +782,7 @@ class DgiiReport(models.Model):
                     'fiscal_invoice_number': inv.l10n_latam_document_number,
                     'modified_invoice_number':
                         inv.l10n_do_origin_ncf if inv.l10n_do_origin_ncf and
-                        inv.l10n_do_origin_ncf[-10:-8] in ['01', '02', '14', '15'] else
+                        self._get_ncf_type_code(inv.l10n_do_origin_ncf) in ['01', '02', '14', '15', '31', '32', '44', '45'] else
                         False,
                     'income_type': inv.l10n_do_income_type,
                     'invoice_date': inv.invoice_date,
@@ -795,7 +808,7 @@ class DgiiReport(models.Model):
                     'others': payments.get('others', 0) * inv_sign
                 }
 
-                if str(values['fiscal_invoice_number'])[-10:-8] == '02':
+                if self._get_ncf_type_code(values['fiscal_invoice_number']) in ('02', '32'):
                     csmr_dict['csmr_ncf_qty'] += 1
                     csmr_dict['csmr_ncf_total_amount'] += \
                         values['invoiced_amount']
@@ -815,10 +828,10 @@ class DgiiReport(models.Model):
                 line += 1
                 values.update({'line': line})
                 dgii_report_sale_line.append(values)
-                if str(values.get('fiscal_invoice_number'))[-10:-8] == \
-                        '02' and abs(inv.amount_untaxed_signed) < 250000:
+                if self._get_ncf_type_code(values.get('fiscal_invoice_number')) in \
+                        ('02', '32') and abs(inv.amount_untaxed_signed) < 250000:
                     excluded_line += 1
-                    # Excluye las facturas de Consumo
+                    # Excluye las facturas de Consumo (B02/E32)
                     # con monto menor a 250000 solo del txt
                     pass
                 else:
@@ -1820,7 +1833,12 @@ class DgiiReport(models.Model):
                 ('section', '=', '6'),
             ])
 
-            it1_lines[29]['amount'] = previous_it1_line_34_obj.amount if previous_it1_line_34_obj else 0
+            # Casilla 29 (saldo a favor anterior): la casilla 34 del reporte del
+            # mes anterior si está en Odoo; si no (primer mes en Odoo), el
+            # "Balance anterior" escrito a mano en el reporte.
+            if previous_it1_line_34_obj:
+                rec.previous_balance = sum(previous_it1_line_34_obj.mapped('amount'))
+            it1_lines[29]['amount'] = rec.previous_balance or 0
             it1_lines[30]['amount'] = attachment_a_lines[33]['amount']
 
             it1_lines_31 = rec._get_move_lines_it1('I31')

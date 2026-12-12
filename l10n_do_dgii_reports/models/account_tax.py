@@ -14,9 +14,10 @@ class AccountTax(models.Model):
         selection=[
             ('itbis', 'ITBIS'),
             ('ritbis', 'ITBIS Withholding'),
-            # TODO: investigate Subject to proportionality and ITBIS carried to cost
+            # TODO: investigate Subject to proportionality
             #('prop', 'Subject to proportionality'),
-            #('itbis_cost', 'ITBIS carried to cost'),
+            # ITBIS of purchases carried to cost/expense (606 column 16)
+            ('itbis_cost', 'ITBIS carried to cost'),
             ('isr', 'ISR Withholding'),
             ('isc', 'Selective Consumption Tax (SCT)'),
             ('other', 'Other taxes'),
@@ -73,7 +74,10 @@ class AccountTax(models.Model):
             'l10n_do.tax_tip_purch': {'l10n_do_tax_type': 'tip'},
             'l10n_do.tax_18_purch_serv': {'l10n_do_tax_type': 'itbis'},
             'l10n_do.tax_18_importation': {'l10n_do_tax_type': 'itbis'},
-            
+            # ITBIS carried to cost ("18% Cost Good" / "18% Cost Serv.")
+            'l10n_do.tax_18_property_cost': {'l10n_do_tax_type': 'itbis_cost'},
+            'l10n_do.tax_18_serv_cost': {'l10n_do_tax_type': 'itbis_cost'},
+
             # Other taxes
             'l10n_do.tax_0015_bank': {'l10n_do_tax_type': 'other'},
             'l10n_do.tax_10_telco': {'l10n_do_tax_type': 'isc'},
